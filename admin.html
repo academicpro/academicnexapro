@@ -203,6 +203,11 @@ button {
                 Log In
             </button>
         </form>
+        <p>
+    <a href="#" id="forgot-password">
+        Forgot your password?
+    </a>
+</p>
 
         <p id="login-status" aria-live="polite"></p>
     </section>
@@ -264,7 +269,30 @@ const dashboardStatus = document.getElementById('dashboard-status');
 const reviewsContainer = document.getElementById('admin-reviews');
 const logoutButton = document.getElementById('logout-button');
 
-async function checkAdmin() {
+document.getElementById('forgot-password')
+.addEventListener('click', async (event) => {
+    event.preventDefault();
+
+    const email = document.getElementById('admin-email').value.trim();
+
+    if (!email) {
+        loginStatus.textContent = 'Please enter your administrator email first.';
+        return;
+    }
+
+    loginStatus.textContent = 'Sending password reset email...';
+
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.origin + '/reset-password.html'
+    });
+
+    if (error) {
+        loginStatus.textContent = error.message;
+    } else {
+        loginStatus.textContent = 'Password reset email sent. Check your inbox.';
+    }
+});
+    async function checkAdmin() {
     const { data: { session } } =
         await supabase.auth.getSession();
 
